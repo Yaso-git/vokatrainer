@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VokaTrainer – Vokabeln offline lernen</title>
+  <meta name="description" content="VokaTrainer – Vokabeln dauerhaft lernen auf Android: 100 % offline, Foto-Scan, eigene Decks, Lernpläne, mehrere Profile, keine Werbung und keine Berechtigungen.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%239FE3C4'/%3E%3Cpath d='M165 180 L256 339 L347 180' fill='none' stroke='%232B2570' stroke-width='42' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='347' cy='180' r='30' fill='%23FF6B4A'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --indigo: #2B2570;
+      --indigo-dark: #1E1952;
+      --mint: #9FE3C4;
+      --mint-soft: #E9F8F1;
+      --coral: #FF6B4A;
+      --bg: #F7F9FB;
+      --surface: #FFFFFF;
+      --text: #1B1E2B;
+      --muted: #565D73;
+      --border: #E4E8F0;
+      --shadow: 0 8px 24px rgba(43, 37, 112, 0.08);
+      --radius: 18px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --indigo: #B8B2FF;
+        --indigo-dark: #D4D0FF;
+        --mint: #7CD6AE;
+        --mint-soft: #1B332A;
+        --coral: #FF8266;
+        --bg: #11131C;
+        --surface: #1A1D2B;
+        --text: #F0F2FA;
+        --muted: #A9B1C7;
+        --border: #2A2F45;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--indigo); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .brand:hover { text-decoration: none; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-link:hover { color: var(--indigo); text-decoration: none; }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: #2B2570;
+      color: #FFFFFF;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 36px;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 0 auto 26px;
+      max-width: 650px;
+      font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: #2B2570;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(43, 37, 112, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint-soft);
+      color: var(--indigo-dark);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Sections */
+    section {
+      padding: 28px 0;
+    }
+
+    .section-title {
+      margin: 0 0 20px;
+      font-size: 1.5rem;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Privacy & Support box */
+    .highlight-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #9FE3C4;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .highlight-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .highlight-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 680px) {
+      .highlight-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding: 26px 0 40px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Language visibility */
+    html[lang="de"] [data-lang="en"],
+    html[lang="en"] [data-lang="de"] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true" style="border-radius:8px;">
+          <rect width="512" height="512" fill="#9FE3C4"/>
+          <path d="M164.9778,180.1481 L256,339.4370 L347.0222,180.1481" fill="none" stroke="#2B2570" stroke-width="41.7185" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="347.0222" cy="180.1481" r="30.3407" fill="#FF6B4A"/>
+        </svg>
+        <span>VokaTrainer</span>
+      </a>
+      <div class="nav-right">
+        <a class="nav-link" href="./privacy/">
+          <span data-lang="de">Datenschutz</span>
+          <span data-lang="en">Privacy Policy</span>
+        </a>
+        <a class="nav-link" href="#support">
+          <span data-lang="de">Kontakt</span>
+          <span data-lang="en">Contact</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="btn-de" aria-pressed="true" onclick="setLang('de')">DE</button>
+          <button type="button" class="lang-btn" id="btn-en" aria-pressed="false" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <svg class="hero-icon" viewBox="0 0 512 512" role="img" aria-label="VokaTrainer App Icon">
+        <rect width="512" height="512" fill="#9FE3C4"/>
+        <path d="M164.9778,180.1481 L256,339.4370 L347.0222,180.1481" fill="none" stroke="#2B2570" stroke-width="41.7185" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="347.0222" cy="180.1481" r="30.3407" fill="#FF6B4A"/>
+      </svg>
+
+      <h1 data-lang="de">Vokabeln lernen – mit System und 100 % offline</h1>
+      <h1 data-lang="en">Learn vocabulary – with a plan and 100% offline</h1>
+
+      <p class="hero-sub" data-lang="de">
+        Eigene Decks, offline Foto-Scan, Lernpläne, bis zu 5 Profile und klare Statistiken für Android-Smartphones und -Tablets. Ohne Konto, ohne Werbung, ohne Datensammlung.
+      </p>
+      <p class="hero-sub" data-lang="en">
+        Your own decks, offline photo scan, study plans, up to 5 profiles, and clear statistics for Android phones and tablets. No account, no ads, no data collection.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=io.github.yaso_git.vokatrainer" target="_blank" rel="noopener">
+          <span data-lang="de">Bei Google Play ansehen</span>
+          <span data-lang="en">View on Google Play</span>
+        </a>
+        <a class="btn btn-secondary" href="./privacy/">
+          <span data-lang="de">Datenschutzerklärung</span>
+          <span data-lang="en">Privacy Policy</span>
+        </a>
+      </div>
+
+      <div class="badges" data-lang="de">
+        <span class="badge">100 % Offline</span>
+        <span class="badge">0 Berechtigungen</span>
+        <span class="badge">Keine Werbung</span>
+        <span class="badge">Kostenlos</span>
+        <span class="badge">Handy &amp; Tablet</span>
+      </div>
+      <div class="badges" data-lang="en">
+        <span class="badge">100% Offline</span>
+        <span class="badge">0 Permissions</span>
+        <span class="badge">No Ads</span>
+        <span class="badge">Free</span>
+        <span class="badge">Phone &amp; Tablet</span>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section>
+      <h2 class="section-title" data-lang="de">Funktionen im Überblick</h2>
+      <h2 class="section-title" data-lang="en">Features at a Glance</h2>
+
+      <div class="grid" data-lang="de">
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">📷</span>
+          <h3>Foto-Scan (offline) &amp; CSV</h3>
+          <p>Fotografiere Buchseiten oder Arbeitsblätter – die Texterkennung läuft komplett auf deinem Gerät. Alternativ importierst und exportierst du Decks als CSV (mit oder ohne Lernstand).</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">✍️</span>
+          <h3>Drei Übungsarten &amp; Zeitmodus</h3>
+          <p>Schreiben (mit hilfreichem Hinweis bei Groß-/Kleinschreibung oder optional strenger Prüfung), Karteikarten und Multiple Choice – nach Wortanzahl oder Countdown-Timer.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">📅</span>
+          <h3>Leitner-System &amp; Lernpläne</h3>
+          <p>Wiederholung in 5 Stufen mit wachsenden Abständen. Plane Klassenarbeiten und Tests, hole überfällige Tage nach und pausiere mehrere Sitzungen parallel.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">🌍</span>
+          <h3>Mehrere Sprachen parallel</h3>
+          <p>Deutsch, Englisch, Französisch, Spanisch und Italienisch mit Länderflaggen, Sprachfiltern, Sonderzeichen-Leiste und Aussprache über die System-Sprachausgabe.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">👨‍👩‍👧‍👦</span>
+          <h3>Bis zu 5 Profile &amp; Statistik</h3>
+          <p>Geschwister und Familien lernen auf einem Gerät mit eigenem Fortschritt. Behalte Tagespensum, Lernzeit (Tag, 7 &amp; 30 Tage), Sitzungen und schwierige Wörter im Blick.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">🔒</span>
+          <h3>Datenschutz von Grund auf</h3>
+          <p>Kein Internetzugang, kein Cloud-Backup, keine Konten und keine Tracking-Dienste. Ideal auch für Schülerinnen und Schüler. Inklusive Offline-Erklärvideo in der Hilfe.</p>
+        </article>
+      </div>
+
+      <div class="grid" data-lang="en">
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">📷</span>
+          <h3>Offline Photo Scan &amp; CSV</h3>
+          <p>Capture textbook pages or worksheets – text recognition runs entirely on your device. Or import and export decks as CSV files (with or without learning progress).</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">✍️</span>
+          <h3>Three Practice Modes &amp; Timer</h3>
+          <p>Writing (with a helpful capitalization tip or optional strict checking), flashcards, and multiple choice – practice by word count or with a countdown timer.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">📅</span>
+          <h3>Leitner System &amp; Study Plans</h3>
+          <p>5-level spaced repetition with growing intervals. Plan for tests and exams, catch up on overdue days, and pause multiple sessions at the same time.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">🌍</span>
+          <h3>Multiple Languages in Parallel</h3>
+          <p>German, English, French, Spanish, and Italian with country flags, language filters, a special character bar, and pronunciation via your device's text-to-speech.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">👨‍👩‍👧‍👦</span>
+          <h3>Up to 5 Profiles &amp; Statistics</h3>
+          <p>Siblings and families can share one device with separate progress. Track daily goals, study time (today, 7 &amp; 30 days), grouped sessions, and difficult words.</p>
+        </article>
+        <article class="card">
+          <span class="card-emoji" aria-hidden="true">🔒</span>
+          <h3>Privacy by Design</h3>
+          <p>No internet permission, no cloud backup, no accounts, and no tracking SDKs. Built to be safe for students and families. Includes a built-in offline explainer video.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Privacy Highlight -->
+    <section>
+      <div class="highlight-box">
+        <div>
+          <h2 data-lang="de">Alle Daten bleiben auf deinem Gerät</h2>
+          <h2 data-lang="en">All Data Stays on Your Device</h2>
+          <p data-lang="de">
+            VokaTrainer fordert keinerlei Berechtigungen an – nicht einmal Internetzugang. Gescannte Fotos werden direkt nach der Erkennung wieder gelöscht.
+          </p>
+          <p data-lang="en">
+            VokaTrainer requests zero permissions – not even internet access. Scanned photos are processed locally and deleted right after reading.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="./privacy/">
+          <span data-lang="de">Zur Datenschutzerklärung →</span>
+          <span data-lang="en">Read Privacy Policy →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Support -->
+    <section id="support">
+      <div class="card">
+        <h2 style="margin: 0 0 8px; font-size: 1.25rem;" data-lang="de">Hilfe &amp; Kontakt</h2>
+        <h2 style="margin: 0 0 8px; font-size: 1.25rem;" data-lang="en">Support &amp; Contact</h2>
+        <p data-lang="de" style="margin: 0 0 10px; color: var(--muted);">
+          In der App findest du unter <strong>Hilfe</strong> eine ausführliche Anleitung auf Deutsch und Englisch sowie das integrierte Offline-Erklärvideo.
+        </p>
+        <p data-lang="en" style="margin: 0 0 10px; color: var(--muted);">
+          Inside the app, open <strong>Help</strong> for a complete guide in English and German along with the built-in offline explainer video.
+        </p>
+        <p style="margin: 0; font-size: 0.95rem;">
+          <span data-lang="de">Fragen, Feedback oder Fehler melden:</span>
+          <span data-lang="en">Questions, feedback, or bug reports:</span>
+          <strong><a href="mailto:yasostudio.apps@gmail.com">yasostudio.apps@gmail.com</a></strong>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Yaso Studio · Ruben Meyer</div>
+      <div class="footer-links">
+        <a href="./privacy/">
+          <span data-lang="de">Datenschutzerklärung / Privacy Policy</span>
+          <span data-lang="en">Privacy Policy / Datenschutzerklärung</span>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=io.github.yaso_git.vokatrainer" target="_blank" rel="noopener">Google Play</a>
+        <a href="mailto:yasostudio.apps@gmail.com">yasostudio.apps@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      var l = (lang === 'en') ? 'en' : 'de';
+      document.documentElement.lang = l;
+      document.title = (l === 'en')
+        ? 'VokaTrainer – Learn vocabulary offline'
+        : 'VokaTrainer – Vokabeln offline lernen';
+      document.getElementById('btn-de').setAttribute('aria-pressed', String(l === 'de'));
+      document.getElementById('btn-en').setAttribute('aria-pressed', String(l === 'en'));
+    }
+
+    (function initLang() {
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('lang');
+      if (q === 'de' || q === 'en') {
+        setLang(q);
+        return;
+      }
+      var browserLang = (navigator.language || 'de').toLowerCase();
+      setLang(browserLang.startsWith('de') ? 'de' : 'en');
+    })();
+  </script>
+</body>
+</html>
